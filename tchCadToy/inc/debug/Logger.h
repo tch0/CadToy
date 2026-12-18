@@ -134,7 +134,7 @@ inline std::unique_ptr<Logger> s_upGlobalLogger = nullptr;
 
 Logger& globalLogger();
 Logger& defaultLogger();
-void setGlobalLogger(Logger* pLogger);
+void setGlobalLogger(std::unique_ptr<Logger> upLogger);
 
 // Convenience macros
 

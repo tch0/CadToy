@@ -1,3 +1,5 @@
+#pragma once
+
 // C++ 标准库
 #include <array>
 #include <memory>
