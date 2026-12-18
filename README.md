@@ -1,6 +1,6 @@
 # CadToy
 
-CadToy 是一个使用 C++20 和 OpenGL 开发的 2D CAD 原型程序，主要用于验证 CAD 核心架构与交互设计想法（几何计算、实体数据库、图形缓存与渲染、命令/选择交互、Undo/Redo 等）。项目以学习和验证为目的，功能尚未完善，也不保证稳定性。
+CadToy 是一个使用 C++20 和 OpenGL 开发的 2D CAD 原型程序，主要用于验证 CAD 核心架构与交互设计想法（几何计算、实体数据库、图形缓存与渲染、非模态命令交互框架、选择交互、Undo/Redo 等）。项目以学习和验证为目的，功能尚未完善，也不保证稳定性。
 
 详细设计见 [Docs/CoreDesign.md](Docs/CoreDesign.md)，开发过程与 TODO 见 [Research.md](Research.md)。
 
