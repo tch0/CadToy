@@ -53,6 +53,18 @@ sysconfig/         构建时生成的系统配置头文件模板
 
 要求：CMake ≥ 3.16、支持 C++20 的编译器；Python 3 可选（仅重新生成图标枚举时需要）。
 
+第三方库以 Git 子模块的形式放在 `3rdparty/` 下，编译前需要先获取其源码。可以在克隆仓库时递归签出：
+
+```sh
+git clone --recursive <repository-url> CadToy
+```
+
+如果仓库已经克隆到本地，那么在项目根目录执行：
+
+```sh
+git submodule update --init --recursive
+```
+
 先构建并安装第三方库：
 
 ```sh
@@ -63,6 +75,8 @@ cmake .. [-G "Some Generator"] [-DCMAKE_BUILD_TYPE=Release]
 cmake --build . [--config=Release]
 cmake --install .
 ```
+
+该步骤会把需要同项目源码一同编译的第三方源码（imgui、ImFileDialog、stb 等）安装到 `3rdparty-src/`，并把提前编译的其他库的头文件以及二进制安装到 `3rdparty-install/`。
 
 再构建主项目：
 
@@ -76,6 +90,64 @@ cmake --build . [--config=Release]
 
 构建产物位于 `build/publish/`（Windows 下为 `tchCadToy.exe`）。构建完成后，`fonts/` 和 `res/` 会自动复制到可执行文件所在目录。
 
+### 编译示例
+
+配置方式取决于 CMake 的生成器类型：Makefiles、Ninja、MinGW Makefiles 等属于单配置生成器，通过 `-DCMAKE_BUILD_TYPE` 指定 Debug/Release；Visual Studio、Xcode 等多配置生成器会忽略 `-DCMAKE_BUILD_TYPE`，需要在构建和安装时通过 `--config` 指定配置。`3rdparty/` 和主项目应使用相同的生成器与编译器。
+
+**MSVC（Visual Studio 2022，多配置生成器；需要 CMake ≥ 3.21）**
+
+```sh
+# 构建并安装第三方库
+cd 3rdparty
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+cmake --install build --config Release
+
+# 构建主项目
+cd ..
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+```
+
+**GCC（MinGW Makefiles，单配置生成器）**
+
+```sh
+# 构建并安装第三方库
+cd 3rdparty
+cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build
+
+# 构建主项目
+cd ..
+cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+**GCC（Linux，Ninja，单配置生成器）**
+
+```sh
+# 构建并安装第三方库
+cd 3rdparty
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build
+
+# 构建主项目
+cd ..
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+说明：
+
+- Debug 构建时，多配置生成器将 `--config Release` 改为 `--config Debug`；单配置生成器将 `-DCMAKE_BUILD_TYPE=Release` 改为 `-DCMAKE_BUILD_TYPE=Debug`。
+- 使用 Ninja + MSVC 时同样属于单配置生成器，需要通过 `-DCMAKE_BUILD_TYPE` 指定配置；在 Windows 上，请在 Visual Studio 开发者命令行环境中执行，以确保能找到 `cl.exe`。
+
 ## 使用
 
 启动程序后，在命令栏输入命令或别名并按回车执行，例如 `L` / `LINE` 绘制直线、`C` / `CIRCLE` 绘制圆；具体提示会显示在命令行中。`TEST` 命令包含一些内置测试程序。
+
+## 编辑器集成
+
+使用 VSCode + clangd 进行开发。项目已包含 `.clangd` 和 `.vscode/settings.json` 配置，安装 clangd 插件并打开项目后即可使用，具体使用方法见这两个文件中的注释。
